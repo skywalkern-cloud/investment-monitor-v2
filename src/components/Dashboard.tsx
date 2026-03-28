@@ -1,5 +1,5 @@
-// 投资监控仪表盘 - 主面板组件 v3
-// 龙七负责 - 增加预警阈值 + 三级预警 + 投资建议 + 国家标签
+// 投资监控仪表盘 - 主面板组件 v4
+// 龙六负责 - 完整55指标体系2.0 + 三级预警
 
 import React from 'react';
 import { motion } from 'framer-motion';
@@ -7,98 +7,15 @@ import {
   DimensionCard, 
   ProgressBar, 
   StatusBadge,
-  TechMetricRow,
   LabeledMetricRow 
 } from './DimensionCard';
-import { MetricData, calculateAlertStatus, AlertStatus } from '../data/marketData';
+import { MetricData, calculateAlertStatus, getDimensionStatus } from '../data/marketData';
 import { getDashboardSummary } from '../data/alerts';
 
 interface DashboardProps {
   data: MetricData;
   lastUpdate?: string;
 }
-
-// 根据每个维度的指标计算预警状态
-const getDimensionStatus = (data: MetricData, dimension: string): AlertStatus => {
-  // 辅助函数：获取LabeledMetric的数值
-  const getNum = (metric: { value: number | string | "NA" }): number => {
-    const v = metric.value;
-    return typeof v === 'number' ? v : 0;
-  };
-  
-  switch (dimension) {
-    case 'macro':
-      // 宏观经济: PMI < 48 或 > 52 警告
-      const pmiVal = getNum(data.pmi);
-      if (pmiVal < 45 || pmiVal > 55) return 'red';
-      if (pmiVal < 48 || pmiVal > 52) return 'orange';
-      return 'green';
-    
-    case 'geo':
-      // 地缘政治: EPU > 200 警告
-      const epuVal = getNum(data.epu);
-      if (epuVal > 300) return 'red';
-      if (epuVal > 200) return 'orange';
-      if (epuVal > 150) return 'yellow';
-      return data.riskLevel.value === 'low' ? 'green' : 'yellow';
-    
-    case 'production':
-      // 生产生活: 房地产销售 < -15 危险
-      const propVal = getNum(data.property);
-      if (propVal < -15) return 'red';
-      if (propVal < -10) return 'orange';
-      if (propVal < 0) return 'yellow';
-      return 'green';
-    
-    case 'liquidity':
-      // 流动性: 北向资金大幅流出警告
-      const nbVal = getNum(data.northbound);
-      if (nbVal < -30) return 'red';
-      if (nbVal < -10) return 'orange';
-      if (nbVal < 0) return 'yellow';
-      return 'green';
-    
-    case 'sentiment':
-      // 市场情绪: VIX > 25 警告
-      const vixVal = getNum(data.vix);
-      if (vixVal > 30) return 'red';
-      if (vixVal > 25) return 'orange';
-      if (vixVal > 20) return 'yellow';
-      return 'green';
-    
-    case 'tech':
-      return 'green'; // 技术创新暂无预警规则
-    
-    case 'corporate':
-      // 企业微观: 盈利负增长警告
-      const profitVal = getNum(data.profitGrowth);
-      if (profitVal < -10) return 'red';
-      if (profitVal < 0) return 'orange';
-      return 'green';
-    
-    case 'supply':
-      // 供应链
-      const bdiVal = getNum(data.bdi);
-      const exportVal = getNum(data.export);
-      if (bdiVal < 1000) return 'orange';
-      if (exportVal < 0) return 'yellow';
-      return 'green';
-    
-    case 'population':
-      return 'yellow'; // 老龄化持续关注
-    
-    case 'tail':
-      // 尾部风险: 原油 > 100 危险
-      const oilVal = getNum(data.oil);
-      if (oilVal > 120) return 'red';
-      if (oilVal > 100) return 'orange';
-      if (oilVal > 85) return 'yellow';
-      return 'green';
-    
-    default:
-      return 'green';
-  }
-};
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -116,6 +33,12 @@ const itemVariants = {
 export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
   const overallStatus = calculateAlertStatus(data);
 
+  // 辅助函数：获取数值
+  const getNum = (metric: { value: number | string | "NA" }): number => {
+    const v = metric.value;
+    return typeof v === 'number' ? v : 0;
+  };
+
   return (
     <div className="min-h-screen bg-[#0D1117] p-6">
       {/* 头部 */}
@@ -132,7 +55,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
           >
             投资监控
           </motion.span>
-          {' '}仪表盘
+          {' '}仪表盘 <span className="text-lg text-[#8B949E]">v2.0</span>
         </h1>
         <div className="flex items-center gap-4 text-[#8B949E] text-sm">
           <span>更新时间: {lastUpdate || new Date().toLocaleString()}</span>
@@ -147,126 +70,131 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
         animate="visible"
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
       >
-        {/* 维度1: 宏观经济 */}
+        {/* 维度1: 宏观经济（11个）🇨🇳/🇺🇸 */}
         <motion.div variants={itemVariants}>
           <DimensionCard title="宏观经济" icon="📈" alertStatus={getDimensionStatus(data, 'macro')}>
-            <LabeledMetricRow label="GDP增速" value={data.gdp.value} country={data.gdp.country} unit="%" trend={Number(data.gdp.value) > 5 ? 'up' : 'down'} />
-            <LabeledMetricRow label="中国PMI" value={data.pmi.value} country={data.pmi.country} trend={Number(data.pmi.value) > 50 ? 'up' : 'down'} />
-            <LabeledMetricRow label="PPI" value={data.ppi.value} country={data.ppi.country} unit="%" trend={Number(data.ppi.value) > 3 ? 'up' : 'down'} />
-            <LabeledMetricRow label="CPI同比" value={data.cpi.value} country={data.cpi.country} unit="%" trend="neutral" />
-            <LabeledMetricRow label="核心PCE" value={data.corePCE.value} country={data.corePCE.country} unit="%" trend={Number(data.corePCE.value) > 2 ? 'up' : 'down'} />
-            <LabeledMetricRow label="失业率" value={data.unemployment.value} country={data.unemployment.country} unit="%" trend={Number(data.unemployment.value) > 6 ? 'down' : 'up'} />
-            <LabeledMetricRow label="非农就业" value={data.nonfarm.value} country={data.nonfarm.country} unit="万" trend="neutral" />
-            <LabeledMetricRow label="M2增速" value={data.m2.value} country={data.m2.country} unit="%" trend={Number(data.m2.value) > 8 ? 'up' : 'down'} />
-            <LabeledMetricRow label="社融增速" value={data.socialFinance.value} country={data.socialFinance.country} unit="%" trend={Number(data.socialFinance.value) > 10 ? 'up' : 'down'} />
-            <LabeledMetricRow label="LPR利率" value={data.interest.value} country={data.interest.country} unit="%" trend="neutral" />
+            <LabeledMetricRow label="1.GDP增速" value={data.gdp.value} country={data.gdp.country} unit="%" trend={getNum(data.gdp) > 5 ? 'up' : 'down'} />
+            <LabeledMetricRow label="2.制造业PMI" value={data.pmi.value} country={data.pmi.country} trend={getNum(data.pmi) > 50 ? 'up' : 'down'} />
+            <LabeledMetricRow label="3.服务业PMI" value={data.servicePmi.value} country={data.servicePmi.country} trend={getNum(data.servicePmi) > 50 ? 'up' : 'down'} />
+            <LabeledMetricRow label="4.CPI同比" value={data.cpi.value} country={data.cpi.country} unit="%" trend="neutral" />
+            <LabeledMetricRow label="5.PPI" value={data.ppi.value} country={data.ppi.country} unit="%" trend={getNum(data.ppi) > 0 ? 'up' : 'down'} />
+            <LabeledMetricRow label="6.失业率" value={data.unemployment.value} country={data.unemployment.country} unit="%" trend={getNum(data.unemployment) > 6 ? 'down' : 'up'} />
+            <LabeledMetricRow label="7.非农就业" value={data.nonfarm.value} country={data.nonfarm.country} unit="万" trend={getNum(data.nonfarm) > 0 ? 'up' : 'down'} />
+            <LabeledMetricRow label="8.核心PCE" value={data.corePCE.value} country={data.corePCE.country} unit="%" trend={getNum(data.corePCE) > 2 ? 'down' : 'up'} />
+            <LabeledMetricRow label="9.M2增速" value={data.m2.value} country={data.m2.country} unit="%" trend={getNum(data.m2) > 8 ? 'up' : 'down'} />
+            <LabeledMetricRow label="10.社融增速" value={data.socialFinance.value} country={data.socialFinance.country} unit="%" trend={getNum(data.socialFinance) > 10 ? 'up' : 'down'} />
+            <LabeledMetricRow label="11.LPR利率" value={data.interest.value} country={data.interest.country} unit="%" trend="neutral" />
           </DimensionCard>
         </motion.div>
 
-        {/* 维度2: 地缘政治 */}
+        {/* 维度2: 地缘政治（4个）🌐 */}
         <motion.div variants={itemVariants}>
           <DimensionCard title="地缘政治" icon="🌍" alertStatus={getDimensionStatus(data, 'geo')}>
-            <LabeledMetricRow label="EPU指数" value={data.epu.value} country={data.epu.country} trend="neutral" />
-            <ProgressBar value={Number(data.epu.value) || 0} max={400} status={getDimensionStatus(data, 'geo')} />
-            <LabeledMetricRow label="风险等级" value={data.riskLevel.value} country={data.riskLevel.country} trend="neutral" />
-            <LabeledMetricRow label="区域冲突" value={data.regionalConflict.value} country={data.regionalConflict.country} trend="neutral" />
-            <LabeledMetricRow label="关税动态" value={data.tariffPolicy.value} country={data.tariffPolicy.country} trend="neutral" />
+            <LabeledMetricRow label="12.EPU指数" value={data.epu.value} country={data.epu.country} trend="neutral" />
+            <ProgressBar value={getNum(data.epu)} max={400} status={getDimensionStatus(data, 'geo')} />
+            <LabeledMetricRow label="13.风险等级" value={data.riskLevel.value} country={data.riskLevel.country} trend="neutral" />
+            <LabeledMetricRow label="14.区域冲突" value={data.regionalConflict.value} country={data.regionalConflict.country} trend="neutral" />
+            <LabeledMetricRow label="15.关税动态" value={data.tariffPolicy.value} country={data.tariffPolicy.country} trend="neutral" />
           </DimensionCard>
         </motion.div>
 
-        {/* 维度3: 生产生活 */}
+        {/* 维度3: 生产生活（3个）🇨🇳 */}
         <motion.div variants={itemVariants}>
           <DimensionCard title="生产生活" icon="🏭" alertStatus={getDimensionStatus(data, 'production')}>
-            <LabeledMetricRow label="工业用电" value={data.electricity.value} country={data.electricity.country} unit="%" trend={Number(data.electricity.value) > 0 ? 'up' : 'down'} />
-            <LabeledMetricRow label="社会零售" value={data.retail.value} country={data.retail.country} unit="%" trend={Number(data.retail.value) > 0 ? 'up' : 'down'} />
-            <LabeledMetricRow label="房地产销售" value={data.property.value} country={data.property.country} unit="%" trend={Number(data.property.value) > 0 ? 'up' : 'down'} />
+            <LabeledMetricRow label="16.工业用电量" value={data.electricity.value} country={data.electricity.country} unit="%" trend={getNum(data.electricity) > 0 ? 'up' : 'down'} />
+            <LabeledMetricRow label="17.社会零售" value={data.retail.value} country={data.retail.country} unit="%" trend={getNum(data.retail) > 0 ? 'up' : 'down'} />
+            <LabeledMetricRow label="18.房地产销售" value={data.property.value} country={data.property.country} unit="%" trend={getNum(data.property) > 0 ? 'up' : 'down'} />
           </DimensionCard>
         </motion.div>
 
-        {/* 维度4: 全球流动性 */}
+        {/* 维度4: 流动性（6个）💰 */}
         <motion.div variants={itemVariants}>
           <DimensionCard title="全球流动性" icon="💰" alertStatus={getDimensionStatus(data, 'liquidity')}>
-            <LabeledMetricRow label="北向资金" value={data.northbound.value} country={data.northbound.country} unit="亿" trend={Number(data.northbound.value) > 0 ? 'up' : 'down'} />
-            <LabeledMetricRow label="南向资金" value={data.southbound.value} country={data.southbound.country} unit="亿" trend={Number(data.southbound.value) > 0 ? 'up' : 'down'} />
-            <LabeledMetricRow label="美联储资产负债表" value={data.fedBalance.value} country={data.fedBalance.country} unit="万亿$" trend="neutral" />
-            <LabeledMetricRow label="美元指数" value={data.dollarIndex.value} country={data.dollarIndex.country} trend="neutral" />
-            <LabeledMetricRow label="离岸人民币" value={data.cny.value} country={data.cny.country} trend="neutral" />
-            <LabeledMetricRow label="10年美债" value={data.us10y.value} country={data.us10y.country} unit="%" trend="neutral" />
+            <LabeledMetricRow label="19.北向资金" value={data.northbound.value} country={data.northbound.country} unit="亿" trend={getNum(data.northbound) > 0 ? 'up' : 'down'} />
+            <LabeledMetricRow label="20.南向资金" value={data.southbound.value} country={data.southbound.country} unit="亿" trend={getNum(data.southbound) > 0 ? 'up' : 'down'} />
+            <LabeledMetricRow label="21.美联储资产负债表" value={data.fedBalance.value} country={data.fedBalance.country} unit="万亿$" trend="neutral" />
+            <LabeledMetricRow label="22.美元指数" value={data.dollarIndex.value} country={data.dollarIndex.country} trend="neutral" />
+            <LabeledMetricRow label="23.离岸人民币" value={data.cny.value} country={data.cny.country} trend="neutral" />
+            <LabeledMetricRow label="24.10年美债" value={data.us10y.value} country={data.us10y.country} unit="%" trend="neutral" />
           </DimensionCard>
         </motion.div>
 
-        {/* 维度5: 市场情绪 */}
+        {/* 维度5: 情绪（5个）😤 */}
         <motion.div variants={itemVariants}>
           <DimensionCard title="市场情绪" icon="😤" alertStatus={getDimensionStatus(data, 'sentiment')}>
-            <LabeledMetricRow label="VIX恐慌指数" value={data.vix.value} country={data.vix.country} trend="neutral" />
-            <ProgressBar value={Number(data.vix.value) || 0} max={40} status={getDimensionStatus(data, 'sentiment')} />
-            <LabeledMetricRow label="融资余额" value={data.margin.value} country={data.margin.country} unit="亿" trend="neutral" />
-            <LabeledMetricRow label="两市成交额" value={data.turnover.value} country={data.turnover.country} unit="亿" trend="neutral" />
-            <LabeledMetricRow label="机构仓位" value={data.fundPosition.value} country={data.fundPosition.country} unit="%" trend="neutral" />
-            <LabeledMetricRow label="ETF申赎" value={data.etfFlow.value} country={data.etfFlow.country} unit="亿" trend={Number(data.etfFlow.value) > 0 ? 'up' : 'down'} />
+            <LabeledMetricRow label="25.VIX恐慌指数" value={data.vix.value} country={data.vix.country} trend="neutral" />
+            <ProgressBar value={getNum(data.vix)} max={40} status={getDimensionStatus(data, 'sentiment')} />
+            <LabeledMetricRow label="26.融资余额" value={data.margin.value} country={data.margin.country} unit="亿" trend="neutral" />
+            <LabeledMetricRow label="27.两市成交额" value={data.turnover.value} country={data.turnover.country} unit="亿" trend="neutral" />
+            <LabeledMetricRow label="28.机构仓位" value={data.fundPosition.value} country={data.fundPosition.country} unit="%" trend="neutral" />
+            <LabeledMetricRow label="29.ETF申赎" value={data.etfFlow.value} country={data.etfFlow.country} unit="亿" trend={getNum(data.etfFlow) > 0 ? 'up' : 'down'} />
           </DimensionCard>
         </motion.div>
 
-        {/* 维度6: 技术创新 */}
+        {/* 维度6: 技术创新（10个）🚀 */}
         <motion.div variants={itemVariants}>
           <DimensionCard title="技术创新" icon="🚀" alertStatus={getDimensionStatus(data, 'tech')}>
             {/* AI 指标 */}
-            <div className="text-xs text-[#8B949E] mb-1">🤖 AI</div>
-            <TechMetricRow label="研发投入占比" value={data.aiRdRatio.value} country={data.aiRdRatio.country} unit="%" trend="neutral" />
-            <TechMetricRow label="发明专利数" value={data.aiPatentCount.value} country={data.aiPatentCount.country} unit="件" trend="neutral" />
-            <TechMetricRow label="新产品项目数" value={data.aiNewProductCount.value} country={data.aiNewProductCount.country} unit="项" trend="neutral" />
+            <div className="text-xs text-[#8B949E] mb-1">🤖 AI（30-32）</div>
+            <LabeledMetricRow label="30.AI研发投入占比" value={data.aiRdRatio.value} country={data.aiRdRatio.country} unit="%" trend="neutral" />
+            <LabeledMetricRow label="31.AI发明专利数" value={data.aiPatentCount.value} country={data.aiPatentCount.country} unit="件" trend="neutral" />
+            <LabeledMetricRow label="32.AI新产品项目数" value={data.aiNewProductCount.value} country={data.aiNewProductCount.country} unit="项" trend="neutral" />
             
             {/* 新能源 指标 */}
-            <div className="text-xs text-[#8B949E] mt-3 mb-1">⚡ 新能源</div>
-            <TechMetricRow label="研发人员占比" value={data.neRdPersonnelRatio.value} country={data.neRdPersonnelRatio.country} unit="%" trend="neutral" />
-            <TechMetricRow label="营收增速" value={data.neRevenueGrowth.value} country={data.neRevenueGrowth.country} unit="%" trend="neutral" />
-            <TechMetricRow label="新产品收入占比" value={data.neNewProductRatio.value} country={data.neNewProductRatio.country} unit="%" trend="neutral" />
+            <div className="text-xs text-[#8B949E] mt-2 mb-1">⚡ 新能源（33-35）</div>
+            <LabeledMetricRow label="33.新能源营收增速" value={data.neRevenueGrowth.value} country={data.neRevenueGrowth.country} unit="%" trend={getNum(data.neRevenueGrowth) > 20 ? 'up' : 'down'} />
+            <LabeledMetricRow label="34.新能源研发人员占比" value={data.neRdPersonnelRatio.value} country={data.neRdPersonnelRatio.country} unit="%" trend="neutral" />
+            <LabeledMetricRow label="35.新能源新产品收入占比" value={data.neNewProductRatio.value} country={data.neNewProductRatio.country} unit="%" trend="neutral" />
             
             {/* 半导体 指标 */}
-            <div className="text-xs text-[#8B949E] mt-3 mb-1">🔵 半导体</div>
-            <TechMetricRow label="资本开支增速" value={data.semCapexGrowth.value} country={data.semCapexGrowth.country} unit="%" trend="neutral" />
-            <TechMetricRow label="产能利用率" value={data.semCapacityUtilization.value} country={data.semCapacityUtilization.country} unit="%" trend="neutral" />
-            <TechMetricRow label="国产替代率" value={data.semDomesticReplacement.value} country={data.semDomesticReplacement.country} unit="%" trend="neutral" />
+            <div className="text-xs text-[#8B949E] mt-2 mb-1">🔵 半导体（36-38）</div>
+            <LabeledMetricRow label="36.半导体资本开支增速" value={data.semCapexGrowth.value} country={data.semCapexGrowth.country} unit="%" trend="neutral" />
+            <LabeledMetricRow label="37.半导体产能利用率" value={data.semCapacityUtilization.value} country={data.semCapacityUtilization.country} unit="%" trend="neutral" />
+            <LabeledMetricRow label="38.半导体国产替代率" value={data.semDomesticReplacement.value} country={data.semDomesticReplacement.country} unit="%" trend="neutral" />
+            
+            {/* 研发投入 */}
+            <div className="text-xs text-[#8B949E] mt-2 mb-1">💡 研发（39）</div>
+            <LabeledMetricRow label="39.研发投入增速" value={data.rdInvestment.value} country={data.rdInvestment.country} unit="%" trend={getNum(data.rdInvestment) > 15 ? 'up' : 'down'} />
           </DimensionCard>
         </motion.div>
 
-        {/* 维度7: 企业微观 */}
+        {/* 维度7: 企业微观（2个）🏢 */}
         <motion.div variants={itemVariants}>
           <DimensionCard title="企业微观" icon="🏢" alertStatus={getDimensionStatus(data, 'corporate')}>
-            <LabeledMetricRow label="A股盈利增速" value={data.profitGrowth.value} country={data.profitGrowth.country} unit="%" trend={Number(data.profitGrowth.value) > 0 ? 'up' : 'down'} />
-            <ProgressBar value={(Number(data.profitGrowth.value) || 0) + 20} max={40} status={getDimensionStatus(data, 'corporate')} />
-            <LabeledMetricRow label="库存周期" value={data.inventoryCycle.value} country={data.inventoryCycle.country} trend="neutral" />
+            <LabeledMetricRow label="40.A股盈利增速" value={data.profitGrowth.value} country={data.profitGrowth.country} unit="%" trend={getNum(data.profitGrowth) > 0 ? 'up' : 'down'} />
+            <ProgressBar value={Math.max(0, getNum(data.profitGrowth) + 20)} max={40} status={getDimensionStatus(data, 'corporate')} />
+            <LabeledMetricRow label="41.库存销售比" value={data.inventorySalesRatio.value} country={data.inventorySalesRatio.country} trend="neutral" />
           </DimensionCard>
         </motion.div>
 
-        {/* 维度8: 供应链 */}
+        {/* 维度8: 供应链（4个）🚢 */}
         <motion.div variants={itemVariants}>
           <DimensionCard title="供应链" icon="🚢" alertStatus={getDimensionStatus(data, 'supply')}>
-            <LabeledMetricRow label="BDI指数" value={data.bdi.value} country={data.bdi.country} trend="neutral" />
-            <ProgressBar value={Number(data.bdi.value) || 0} max={3000} status={getDimensionStatus(data, 'supply')} />
-            <LabeledMetricRow label="中国出口" value={data.export.value} country={data.export.country} unit="%" trend={Number(data.export.value) > 0 ? 'up' : 'down'} />
-            <LabeledMetricRow label="产业链转移" value={data.industryTransfer.value} country={data.industryTransfer.country} trend="neutral" />
-            <LabeledMetricRow label="关键矿产" value={data.keyMinerals.value} country={data.keyMinerals.country} trend="neutral" />
+            <LabeledMetricRow label="42.BDI指数" value={data.bdi.value} country={data.bdi.country} trend="neutral" />
+            <ProgressBar value={getNum(data.bdi)} max={3000} status={getDimensionStatus(data, 'supply')} />
+            <LabeledMetricRow label="43.中国出口" value={data.export.value} country={data.export.country} unit="%" trend={getNum(data.export) > 0 ? 'up' : 'down'} />
+            <LabeledMetricRow label="44.产业链转移" value={data.industryTransfer.value} country={data.industryTransfer.country} trend="neutral" />
+            <LabeledMetricRow label="45.关键矿产" value={data.keyMinerals.value} country={data.keyMinerals.country} trend="neutral" />
           </DimensionCard>
         </motion.div>
 
-        {/* 维度9: 人口结构 */}
+        {/* 维度9: 人口结构（3个）👥 */}
         <motion.div variants={itemVariants}>
           <DimensionCard title="人口结构" icon="👥" alertStatus={getDimensionStatus(data, 'population')}>
-            <LabeledMetricRow label="老龄化" value={data.aging.value} country={data.aging.country} trend="neutral" />
-            <LabeledMetricRow label="出生率" value={data.birthRate.value} country={data.birthRate.country} unit="‰" trend="neutral" />
-            <LabeledMetricRow label="居民杠杆率" value={data.leverageRate.value} country={data.leverageRate.country} unit="%" trend="neutral" />
+            <LabeledMetricRow label="46.老龄化率" value={data.agingRate.value} country={data.agingRate.country} trend="neutral" />
+            <LabeledMetricRow label="47.出生率" value={data.birthRate.value} country={data.birthRate.country} unit="‰" trend="neutral" />
+            <LabeledMetricRow label="48.居民杠杆率" value={data.leverageRate.value} country={data.leverageRate.country} unit="%" trend="neutral" />
           </DimensionCard>
         </motion.div>
 
-        {/* 维度10: 尾部风险 */}
+        {/* 维度10: 尾部风险（4个）⚠️ */}
         <motion.div variants={itemVariants}>
           <DimensionCard title="尾部风险" icon="⚠️" alertStatus={getDimensionStatus(data, 'tail')}>
-            <LabeledMetricRow label="原油价格" value={data.oil.value} country={data.oil.country} unit="$" trend="neutral" />
-            <ProgressBar value={Number(data.oil.value) || 0} max={150} status={getDimensionStatus(data, 'tail')} />
-            <LabeledMetricRow label="粮食价格指数" value={data.foodIndex.value} country={data.foodIndex.country} trend="neutral" />
-            <LabeledMetricRow label="ESG监管" value={data.esgRegulation.value} country={data.esgRegulation.country} trend="neutral" />
-            <LabeledMetricRow label="黑天鹅" value={data.blackSwan.value} country={data.blackSwan.country} trend="neutral" />
+            <LabeledMetricRow label="49.原油价格" value={data.oil.value} country={data.oil.country} unit="$" trend="neutral" />
+            <ProgressBar value={getNum(data.oil)} max={150} status={getDimensionStatus(data, 'tail')} />
+            <LabeledMetricRow label="50.粮食价格指数" value={data.foodIndex.value} country={data.foodIndex.country} trend="neutral" />
+            <LabeledMetricRow label="51.ESG监管" value={data.esgRegulation.value} country={data.esgRegulation.country} trend="neutral" />
+            <LabeledMetricRow label="52.黑天鹅事件" value={data.blackSwan.value} country={data.blackSwan.country} trend="neutral" />
           </DimensionCard>
         </motion.div>
       </motion.div>
