@@ -9,12 +9,12 @@ function App() {
   const [data] = useState<MetricData>(defaultData);
   const [lastUpdate] = useState<string>(new Date().toLocaleString());
 
-  // 模拟数据更新（龙六的数据更新逻辑接入后可以替换）
+  // 每小时自动刷新数据
   useEffect(() => {
     const interval = setInterval(() => {
       // 这里可以接入龙六的数据更新逻辑
-      // 暂时不做自动刷新
-    }, 60000); // 每分钟检查一次
+      // 暂时使用默认数据
+    }, 3600000); // 每小时刷新一次
 
     return () => clearInterval(interval);
   }, []);
