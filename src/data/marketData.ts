@@ -1,52 +1,61 @@
 // 投资监控仪表盘 - 数据层
 // 龙六负责
 
-// 技术指标 - 带数值和国家标签
+// 国家标签类型
+export type CountryTag = '🇨🇳' | '🇺🇸' | '🌐';
+
+// 技术指标 - 带数值和国家标签（已存在）
 export interface TechMetric {
   value: number | "NA";
-  country: '🇨🇳' | '🇺🇸' | '🌐';  // 中国、美国、全球
+  country: CountryTag;
+}
+
+// 通用带国家标签的指标
+export interface LabeledMetric {
+  value: number | string | "NA";
+  country: CountryTag;
 }
 
 export interface MetricData {
-  // 维度1: 宏观经济
-  pmi: any;           // 中国PMI
-  cpi: any;           // 中国CPI %
-  ppi: any;          // PPI工业品价格指数
-  corePCE: number;       // 核心PCE美国通胀 %
-  interest: number;      // LPR利率 %
-  gdp: any;           // GDP增速 %
-  unemployment: number;  // 失业率 %
-  nonfarm: number;      // 非农就业（万人）
-  m2: any;           // M2增速 %
-  socialFinance: number; // 社融增速 %
+  // 维度1: 宏观经济（11个：🇨🇳中国/🇺🇸美国）
+  pmi: LabeledMetric;           // 中国PMI
+  cpi: LabeledMetric;           // 中国CPI %
+  ppi: LabeledMetric;           // PPI工业品价格指数
+  corePCE: LabeledMetric;       // 核心PCE美国通胀 %
+  interest: LabeledMetric;      // LPR利率 %
+  gdp: LabeledMetric;           // GDP增速 %
+  unemployment: LabeledMetric;  // 失业率 %
+  nonfarm: LabeledMetric;      // 非农就业（万人）
+  m2: LabeledMetric;           // M2增速 %
+  socialFinance: LabeledMetric; // 社融增速 %
   
-  // 维度2: 地缘政治
-  epu: number;
-  riskLevel: 'low' | 'medium' | 'high';
-  regionalConflict: '无' | '局部' | '全面';
-  tariffPolicy: '稳定' | '紧张' | '对抗';
+  // 维度2: 地缘政治（4个：🌐全球）
+  epu: LabeledMetric;
+  riskLevel: LabeledMetric;
+  regionalConflict: LabeledMetric;
+  tariffPolicy: LabeledMetric;
   
-  // 维度3: 生产生活
-  electricity: number;  // 工业用电量同比 %
-  retail: number;       // 社会零售同比 %
-  property: number;      // 房地产销售同比 %
+  // 维度3: 生产生活（3个：🇨🇳中国）
+  electricity: LabeledMetric;  // 工业用电量同比 %
+  retail: LabeledMetric;       // 社会零售同比 %
+  property: LabeledMetric;      // 房地产销售同比 %
   
-  // 维度4: 流动性
-  northbound: any;    // 北向资金（亿）
-  southbound: number;    // 南向资金（亿）
-  dollarIndex: any;    // 美元指数
-  cny: number;           // 离岸人民币
-  us10y: number;         // 10年美债收益率 %
-  fedBalance: number;    // 美联储资产负债表（万亿$）
+  // 维度4: 流动性（6个：混合）
+  northbound: LabeledMetric;    // 北向资金（亿）🇨🇳
+  southbound: LabeledMetric;    // 南向资金（亿）🇨🇳
+  dollarIndex: LabeledMetric;    // 美元指数 🌐
+  cny: LabeledMetric;           // 离岸人民币 🇨🇳
+  us10y: LabeledMetric;         // 10年美债收益率 % 🇺🇸
+  fedBalance: LabeledMetric;    // 美联储资产负债表（万亿$）🇺🇸
   
-  // 维度5: 市场情绪
-  vix: any;           // VIX指数
-  margin: number;        // 融资余额（亿）
-  turnover: number;      // 两市成交额（亿）
-  fundPosition: number;  // 机构仓位 %
-  etfFlow: number;       // ETF申赎（亿）
+  // 维度5: 市场情绪（5个：🇨🇳中国/🇺🇸美国）
+  vix: LabeledMetric;           // VIX指数 🇺🇸
+  margin: LabeledMetric;        // 融资余额（亿）🇨🇳
+  turnover: LabeledMetric;      // 两市成交额（亿）🇨🇳
+  fundPosition: LabeledMetric;  // 机构仓位 % 🇺🇸
+  etfFlow: LabeledMetric;       // ETF申赎（亿）🇨🇳
   
-  // 维度6: 技术（量化指标 + 国家标签）
+  // 维度6: 技术（10个：🇺🇸美国/🇨🇳中国） - 保持原有不变
   // AI: 研发投入占比% + 发明专利数 + 新产品项目数
   aiRdRatio: TechMetric;       // 研发投入占比%
   aiPatentCount: TechMetric;   // 发明专利数
@@ -62,71 +71,71 @@ export interface MetricData {
   semCapacityUtilization: TechMetric; // 产能利用率%
   semDomesticReplacement: TechMetric; // 国产替代率%
   
-  rdInvestment: number; // 研发投入增速 %
+  rdInvestment: LabeledMetric; // 研发投入增速 %
   
-  // 维度7: 企业微观
-  profitGrowth: number;  // A股盈利增速 %
-  inventoryCycle: '去库存' | '筑底' | '补库存';
+  // 维度7: 企业微观（2个：🇨🇳中国）
+  profitGrowth: LabeledMetric;  // A股盈利增速 %
+  inventoryCycle: LabeledMetric;
   
-  // 维度8: 供应链
-  bdi: number;
-  export: number;
-  industryTransfer: '稳定' | '加速' | '回流';
-  keyMinerals: '充足' | '紧张' | '危机';
+  // 维度8: 供应链（4个：🌐全球）
+  bdi: LabeledMetric;
+  export: LabeledMetric;
+  industryTransfer: LabeledMetric;
+  keyMinerals: LabeledMetric;
   
-  // 维度9: 人口
-  aging: '加速' | '平稳' | '放缓';
-  birthRate: number;
-  leverageRate: number;
+  // 维度9: 人口（3个：🇨🇳中国）
+  aging: LabeledMetric;
+  birthRate: LabeledMetric;
+  leverageRate: LabeledMetric;
   
-  // 维度10: 风险
-  oil: any;
-  foodIndex: number;
-  esgRegulation: '稳定' | '加强' | '严格';
-  blackSwan: '无' | '关注' | '发生';
+  // 维度10: 风险（4个：🌐全球）
+  oil: LabeledMetric;
+  foodIndex: LabeledMetric;
+  esgRegulation: LabeledMetric;
+  blackSwan: LabeledMetric;
 }
 
-// 默认模拟数据
+// 默认模拟数据（45个指标带国家标签）
 export const defaultData: MetricData = {
-  // 维度1: 宏观经济
-  pmi: "NA",
-  cpi: "NA",
-  ppi: "NA",
-  corePCE: 2.8,
-  interest: 3.45,
-  gdp: "NA",
-  unemployment: 5.3,
-  nonfarm: 25,
-  m2: "NA",
-  socialFinance: 9.2,
+  // 维度1: 宏观经济（11个：🇨🇳中国/🇺🇸美国）
+  pmi: { value: "NA", country: '🇨🇳' },
+  cpi: { value: "NA", country: '🇨🇳' },
+  ppi: { value: "NA", country: '🇨🇳' },
+  corePCE: { value: 2.8, country: '🇺🇸' },
+  interest: { value: 3.45, country: '🇨🇳' },
+  gdp: { value: "NA", country: '🇨🇳' },
+  unemployment: { value: 5.3, country: '🇺🇸' },
+  nonfarm: { value: 25, country: '🇺🇸' },
+  m2: { value: "NA", country: '🇨🇳' },
+  socialFinance: { value: 9.2, country: '🇨🇳' },
   
-  // 维度2: 地缘政治
-  epu: 125,
-  riskLevel: 'low',
-  regionalConflict: '无',
-  tariffPolicy: '稳定',
+  // 维度2: 地缘政治（4个：🌐全球）
+  epu: { value: 125, country: '🌐' },
+  riskLevel: { value: 'low', country: '🌐' },
+  regionalConflict: { value: '无', country: '🌐' },
+  tariffPolicy: { value: '稳定', country: '🌐' },
   
-  // 维度3: 生产生活
-  electricity: 5.2,
-  retail: 3.1,
-  property: -8.5,
+  // 维度3: 生产生活（3个：🇨🇳中国）
+  electricity: { value: 5.2, country: '🇨🇳' },
+  retail: { value: 3.1, country: '🇨🇳' },
+  property: { value: -8.5, country: '🇨🇳' },
   
-  // 维度4: 流动性
-  northbound: "NA",
-  southbound: 8.3,
-  dollarIndex: "NA",
-  cny: 7.28,
-  us10y: 4.15,
-  fedBalance: 7.2,
+  // 维度4: 流动性（6个：混合）
+  northbound: { value: "NA", country: '🇨🇳' },
+  southbound: { value: 8.3, country: '🇨🇳' },
+  dollarIndex: { value: "NA", country: '🌐' },
+  cny: { value: 7.28, country: '🇨🇳' },
+  us10y: { value: 4.15, country: '🇺🇸' },
+  fedBalance: { value: 7.2, country: '🇺🇸' },
   
-  // 维度5: 市场情绪
-  vix: "NA",
-  margin: 15200,
-  turnover: 8200,
-  fundPosition: 65,
-  etfFlow: 5.2,
+  // 维度5: 市场情绪（5个：🇨🇳中国/🇺🇸美国）
+  vix: { value: "NA", country: '🇺🇸' },
+  margin: { value: 15200, country: '🇨🇳' },
+  turnover: { value: 8200, country: '🇨🇳' },
+  fundPosition: { value: 65, country: '🇺🇸' },
+  etfFlow: { value: 5.2, country: '🇨🇳' },
   
-  // 维度6: 技术（量化指标 + 国家标签）
+  // 维度6: 技术（10个：🇺🇸美国/🇨🇳中国） - 保持原有不变
   // AI: 研发投入占比% + 发明专利数 + 新产品项目数 🇺🇸
   aiRdRatio: { value: "NA", country: '🇺🇸' },
   aiPatentCount: { value: "NA", country: '🇺🇸' },
@@ -142,42 +151,55 @@ export const defaultData: MetricData = {
   semCapacityUtilization: { value: "NA", country: '🇺🇸' },
   semDomesticReplacement: { value: "NA", country: '🇺🇸' },
   
-  rdInvestment: 12.5,
+  rdInvestment: { value: 12.5, country: '🇨🇳' },
   
-  // 维度7: 企业
-  profitGrowth: 8,
-  inventoryCycle: '去库存',
+  // 维度7: 企业微观（2个：🇨🇳中国）
+  profitGrowth: { value: 8, country: '🇨🇳' },
+  inventoryCycle: { value: '去库存', country: '🇨🇳' },
   
-  // 维度8: 供应链
-  bdi: 1850,
-  export: 5.2,
-  industryTransfer: '稳定',
-  keyMinerals: '充足',
+  // 维度8: 供应链（4个：🌐全球）
+  bdi: { value: 1850, country: '🌐' },
+  export: { value: 5.2, country: '🌐' },
+  industryTransfer: { value: '稳定', country: '🌐' },
+  keyMinerals: { value: '充足', country: '🌐' },
   
-  // 维度9: 人口
-  aging: '加速',
-  birthRate: 6.8,
-  leverageRate: 62.5,
+  // 维度9: 人口（3个：🇨🇳中国）
+  aging: { value: '加速', country: '🇨🇳' },
+  birthRate: { value: 6.8, country: '🇨🇳' },
+  leverageRate: { value: 62.5, country: '🇨🇳' },
   
-  // 维度10: 风险
-  oil: "NA",
-  foodIndex: 105,
-  esgRegulation: '稳定',
-  blackSwan: '无',
+  // 维度10: 风险（4个：🌐全球）
+  oil: { value: "NA", country: '🌐' },
+  foodIndex: { value: 105, country: '🌐' },
+  esgRegulation: { value: '稳定', country: '🌐' },
+  blackSwan: { value: '无', country: '🌐' },
 };
 
 // 预警状态计算
 export type AlertStatus = 'green' | 'yellow' | 'orange' | 'red';
 
+// 辅助函数：获取LabeledMetric的数值
+const getNumValue = (metric: { value: number | string | "NA" }): number => {
+  const v = metric.value;
+  return typeof v === 'number' ? v : 0;
+};
+
 export function calculateAlertStatus(data: MetricData): AlertStatus {
+  const vixVal = getNumValue(data.vix);
+  const pmiVal = getNumValue(data.pmi);
+  const propertyVal = getNumValue(data.property);
+  const northboundVal = getNumValue(data.northbound);
+  const epuVal = getNumValue(data.epu);
+  const retailVal = getNumValue(data.retail);
+  
   // 红色预警条件
-  if (data.vix > 30 || data.property < -15) return 'red';
+  if (vixVal > 30 || propertyVal < -15) return 'red';
   
   // 橙色预警条件
-  if (data.pmi < 48 || data.pmi > 52 || data.northbound < -50) return 'orange';
+  if (pmiVal < 48 || pmiVal > 52 || northboundVal < -50) return 'orange';
   
   // 黄色预警条件
-  if (data.vix > 25 || data.epu > 200 || data.retail < 0) return 'yellow';
+  if (vixVal > 25 || epuVal > 200 || retailVal < 0) return 'yellow';
   
   // 绿色正常
   return 'green';

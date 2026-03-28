@@ -180,6 +180,54 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
   );
 };
 
+// 通用带国家标签的指标行组件
+interface LabeledMetricRowProps {
+  label: string;
+  value: number | string | "NA";
+  country: '🇨🇳' | '🇺🇸' | '🌐';
+  unit?: string;
+  trend?: 'up' | 'down' | 'neutral';
+}
+
+export const LabeledMetricRow: React.FC<LabeledMetricRowProps> = ({
+  label,
+  value,
+  country,
+  unit = '',
+  trend,
+}) => {
+  const trendStyles = {
+    up: { icon: '↑', color: 'text-green-400' },
+    down: { icon: '↓', color: 'text-red-400' },
+    neutral: { icon: '', color: 'text-[#8B949E]' },
+  };
+  
+  const trendStyle = trend ? trendStyles[trend] : trendStyles.neutral;
+  
+  return (
+    <div className="flex justify-between items-center py-2 border-b border-[#30363D] last:border-0 hover:bg-[#1C2128]/50 px-1 -mx-1 rounded transition-colors">
+      <div className="flex items-center gap-2">
+        <span className="text-[#8B949E] text-sm">{label}</span>
+      </div>
+      <div className="flex items-center gap-2">
+        {trend !== 'neutral' && trend && (
+          <motion.span 
+            className={`text-sm ${trendStyle.color}`}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+          >
+            {trendStyle.icon}
+          </motion.span>
+        )}
+        <span className="font-mono font-semibold text-[#E6EDF3]">
+          {value}{unit}
+        </span>
+        <span className="text-sm">{country}</span>
+      </div>
+    </div>
+  );
+};
+
 // 技术指标行组件（带国家标签）
 interface TechMetricRowProps {
   label: string;

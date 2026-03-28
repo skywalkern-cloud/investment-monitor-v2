@@ -43,72 +43,84 @@ export const sentimentThresholds = {
 
 export type ThreeLevelAlert = 'red' | 'orange' | 'yellow' | 'green';
 
+// 辅助函数：获取LabeledMetric的数值
+const getNumValue = (metric: { value: number | string | "NA" }): number => {
+  const v = metric.value;
+  return typeof v === 'number' ? v : 0;
+};
+
 // 计算维度整体预警状态（取最严重的）
 export function calculateDimensionAlert(data: MetricData): Array<{ status: AlertStatus; threeLevel: ThreeLevelAlert; reason: string }> {
   const results: Array<{ status: AlertStatus; threeLevel: ThreeLevelAlert; reason: string }> = [];
+  const pmiVal = getNumValue(data.pmi);
+  const epuVal = getNumValue(data.epu);
+  const propertyVal = getNumValue(data.property);
+  const northboundVal = getNumValue(data.northbound);
+  const vixVal = getNumValue(data.vix);
+  const oilVal = getNumValue(data.oil);
   
   // 维度1: 宏观经济
-  if (data.pmi < 45 || data.pmi > 55) {
-    results.push({ status: 'red', threeLevel: 'red', reason: `PMI=${data.pmi} 极端区域` });
-  } else if (data.pmi < 48 || data.pmi > 52) {
-    results.push({ status: 'orange', threeLevel: 'orange', reason: `PMI=${data.pmi} 偏热/偏冷` });
+  if (pmiVal < 45 || pmiVal > 55) {
+    results.push({ status: 'red', threeLevel: 'red', reason: `PMI=${pmiVal} 极端区域` });
+  } else if (pmiVal < 48 || pmiVal > 52) {
+    results.push({ status: 'orange', threeLevel: 'orange', reason: `PMI=${pmiVal} 偏热/偏冷` });
   } else {
-    results.push({ status: 'green', threeLevel: 'green', reason: `PMI=${data.pmi} 正常` });
+    results.push({ status: 'green', threeLevel: 'green', reason: `PMI=${pmiVal} 正常` });
   }
   
   // 维度2: 地缘政治
-  if (data.epu > 300) {
-    results.push({ status: 'red', threeLevel: 'red', reason: `EPU=${data.epu} 极度不确定` });
-  } else if (data.epu > 200) {
-    results.push({ status: 'orange', threeLevel: 'orange', reason: `EPU=${data.epu} 高度不确定` });
-  } else if (data.epu > 150) {
-    results.push({ status: 'yellow', threeLevel: 'yellow', reason: `EPU=${data.epu} 中度不确定` });
+  if (epuVal > 300) {
+    results.push({ status: 'red', threeLevel: 'red', reason: `EPU=${epuVal} 极度不确定` });
+  } else if (epuVal > 200) {
+    results.push({ status: 'orange', threeLevel: 'orange', reason: `EPU=${epuVal} 高度不确定` });
+  } else if (epuVal > 150) {
+    results.push({ status: 'yellow', threeLevel: 'yellow', reason: `EPU=${epuVal} 中度不确定` });
   } else {
-    results.push({ status: 'green', threeLevel: 'green', reason: `EPU=${data.epu} 正常` });
+    results.push({ status: 'green', threeLevel: 'green', reason: `EPU=${epuVal} 正常` });
   }
   
   // 维度3: 生产生活 - 房地产
-  if (data.property < -15) {
-    results.push({ status: 'red', threeLevel: 'red', reason: `房地产=${data.property}% 危机` });
-  } else if (data.property < -5) {
-    results.push({ status: 'orange', threeLevel: 'orange', reason: `房地产=${data.property}% 低迷` });
-  } else if (data.property < 0) {
-    results.push({ status: 'yellow', threeLevel: 'yellow', reason: `房地产=${data.property}% 下降` });
+  if (propertyVal < -15) {
+    results.push({ status: 'red', threeLevel: 'red', reason: `房地产=${propertyVal}% 危机` });
+  } else if (propertyVal < -5) {
+    results.push({ status: 'orange', threeLevel: 'orange', reason: `房地产=${propertyVal}% 低迷` });
+  } else if (propertyVal < 0) {
+    results.push({ status: 'yellow', threeLevel: 'yellow', reason: `房地产=${propertyVal}% 下降` });
   } else {
-    results.push({ status: 'green', threeLevel: 'green', reason: `房地产=${data.property}% 正增长` });
+    results.push({ status: 'green', threeLevel: 'green', reason: `房地产=${propertyVal}% 正增长` });
   }
   
   // 维度4: 流动性 - 北向资金
-  if (data.northbound < -30) {
-    results.push({ status: 'red', threeLevel: 'red', reason: `北向=${data.northbound}亿 大幅流出` });
-  } else if (data.northbound < -10) {
-    results.push({ status: 'orange', threeLevel: 'orange', reason: `北向=${data.northbound}亿 净流出` });
-  } else if (data.northbound < 0) {
-    results.push({ status: 'yellow', threeLevel: 'yellow', reason: `北向=${data.northbound}亿 小幅流出` });
+  if (northboundVal < -30) {
+    results.push({ status: 'red', threeLevel: 'red', reason: `北向=${northboundVal}亿 大幅流出` });
+  } else if (northboundVal < -10) {
+    results.push({ status: 'orange', threeLevel: 'orange', reason: `北向=${northboundVal}亿 净流出` });
+  } else if (northboundVal < 0) {
+    results.push({ status: 'yellow', threeLevel: 'yellow', reason: `北向=${northboundVal}亿 小幅流出` });
   } else {
-    results.push({ status: 'green', threeLevel: 'green', reason: `北向=${data.northbound}亿 净流入` });
+    results.push({ status: 'green', threeLevel: 'green', reason: `北向=${northboundVal}亿 净流入` });
   }
   
   // 维度5: 市场情绪 - VIX
-  if (data.vix > 30) {
-    results.push({ status: 'red', threeLevel: 'red', reason: `VIX=${data.vix} 极度恐慌` });
-  } else if (data.vix > 25) {
-    results.push({ status: 'orange', threeLevel: 'orange', reason: `VIX=${data.vix} 恐慌` });
-  } else if (data.vix > 20) {
-    results.push({ status: 'yellow', threeLevel: 'yellow', reason: `VIX=${data.vix} 波动` });
+  if (vixVal > 30) {
+    results.push({ status: 'red', threeLevel: 'red', reason: `VIX=${vixVal} 极度恐慌` });
+  } else if (vixVal > 25) {
+    results.push({ status: 'orange', threeLevel: 'orange', reason: `VIX=${vixVal} 恐慌` });
+  } else if (vixVal > 20) {
+    results.push({ status: 'yellow', threeLevel: 'yellow', reason: `VIX=${vixVal} 波动` });
   } else {
-    results.push({ status: 'green', threeLevel: 'green', reason: `VIX=${data.vix} 平稳` });
+    results.push({ status: 'green', threeLevel: 'green', reason: `VIX=${vixVal} 平稳` });
   }
   
   // 维度10: 尾部风险 - 原油
-  if (data.oil > 120) {
-    results.push({ status: 'red', threeLevel: 'red', reason: `原油=${data.oil}$ 供应危机` });
-  } else if (data.oil > 100) {
-    results.push({ status: 'orange', threeLevel: 'orange', reason: `原油=${data.oil}$ 高位` });
-  } else if (data.oil > 85) {
-    results.push({ status: 'yellow', threeLevel: 'yellow', reason: `原油=${data.oil}$ 偏高` });
+  if (oilVal > 120) {
+    results.push({ status: 'red', threeLevel: 'red', reason: `原油=${oilVal}$ 供应危机` });
+  } else if (oilVal > 100) {
+    results.push({ status: 'orange', threeLevel: 'orange', reason: `原油=${oilVal}$ 高位` });
+  } else if (oilVal > 85) {
+    results.push({ status: 'yellow', threeLevel: 'yellow', reason: `原油=${oilVal}$ 偏高` });
   } else {
-    results.push({ status: 'green', threeLevel: 'green', reason: `原油=${data.oil}$ 正常` });
+    results.push({ status: 'green', threeLevel: 'green', reason: `原油=${oilVal}$ 正常` });
   }
   
   return results;
@@ -130,10 +142,14 @@ export interface InvestmentAdvice {
 // 判断经济周期并给出投资建议
 export function getInvestmentAdvice(data: MetricData): InvestmentAdvice {
   // 简化判断逻辑（实际需要更复杂模型）
-  const isRecovering = data.pmi > 50 && data.pmi < 52 && data.property > -5;
-  const isOverheating = data.pmi > 52 && data.property > 0;
-  const isStagflating = data.pmi < 50 && data.cpi > 3;
-  const isRecession = data.pmi < 48 || data.property < -15;
+  const pmiVal = getNumValue(data.pmi);
+  const propertyVal = getNumValue(data.property);
+  const cpiVal = getNumValue(data.cpi);
+  
+  const isRecovering = pmiVal > 50 && pmiVal < 52 && propertyVal > -5;
+  const isOverheating = pmiVal > 52 && propertyVal > 0;
+  const isStagflating = pmiVal < 50 && cpiVal > 3;
+  const isRecession = pmiVal < 48 || propertyVal < -15;
   
   if (isOverheating) {
     return {
