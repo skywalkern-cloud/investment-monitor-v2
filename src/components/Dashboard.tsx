@@ -1,5 +1,5 @@
-// 投资监控仪表盘 - 主面板组件 v2
-// 龙五负责 - 完善预警状态
+// 投资监控仪表盘 - 主面板组件 v3
+// 龙七负责 - 增加预警阈值 + 三级预警 + 投资建议
 
 import React from 'react';
 import { motion } from 'framer-motion';
@@ -10,6 +10,7 @@ import {
   StatusBadge 
 } from './DimensionCard';
 import { MetricData, calculateAlertStatus, AlertStatus } from '../data/marketData';
+import { getDashboardSummary } from '../data/alerts';
 
 interface DashboardProps {
   data: MetricData;
@@ -220,6 +221,45 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
             <MetricRow label="粮食价格指数" value={data.foodIndex} trend="neutral" />
           </DimensionCard>
         </motion.div>
+      </motion.div>
+
+      {/* 投资建议面板 */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.5 }}
+        className="mt-6 bg-[#161B22] border border-[#30363D] rounded-lg p-6"
+      >
+        <h2 className="text-xl font-bold text-[#E6EDF3] mb-4">📊 投资建议</h2>
+        {(() => {
+          const summary = getDashboardSummary(data);
+          return (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-[#0D1117] p-4 rounded-lg">
+                <div className="text-[#8B949E] text-sm mb-2">当前周期</div>
+                <div className={`text-2xl font-bold ${
+                  summary.cycle === '复苏' ? 'text-green-400' :
+                  summary.cycle === '过热' ? 'text-red-400' :
+                  summary.cycle === '滞胀' ? 'text-orange-400' :
+                  summary.cycle === '衰退' ? 'text-red-400' :
+                  'text-yellow-400'
+                }`}>{summary.cycle}</div>
+              </div>
+              <div className="bg-[#0D1117] p-4 rounded-lg">
+                <div className="text-[#8B949E] text-sm mb-2">资产配置</div>
+                <div className="text-[#E6EDF3]">
+                  <div>股票 {summary.advice.stockRatio}% / 债券 {summary.advice.bondRatio}% / 现金 {summary.advice.cashRatio}%</div>
+                </div>
+              </div>
+              <div className="bg-[#0D1117] p-4 rounded-lg">
+                <div className="text-[#8B949E] text-sm mb-2">推荐行业</div>
+                <div className="text-[#E6EDF3] text-sm">
+                  {summary.advice.recommendedSectors.join('、')}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </motion.div>
     </div>
   );
