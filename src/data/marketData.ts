@@ -6,6 +6,11 @@ export interface MetricData {
   pmi: number;           // 中国PMI
   cpi: number;           // 中国CPI %
   interest: number;      // LPR利率 %
+  gdp: number;           // GDP增速 %
+  unemployment: number;  // 失业率 %
+  nonfarm: number;      // 非农就业（万人）
+  m2: number;           // M2增速 %
+  socialFinance: number; // 社融增速 %
   
   // 维度2: 地缘政治
   epu: number;           // 全球EPU指数
@@ -18,14 +23,18 @@ export interface MetricData {
   
   // 维度4: 流动性
   northbound: number;    // 北向资金（亿）
+  southbound: number;    // 南向资金（亿）
   dollarIndex: number;    // 美元指数
   cny: number;           // 离岸人民币
   us10y: number;         // 10年美债收益率 %
+  fedBalance: number;    // 美联储资产负债表（万亿$）
   
-  // 维度5: 情绪
+  // 维度5: 市场情绪
   vix: number;           // VIX指数
   margin: number;        // 融资余额（亿）
   turnover: number;      // 两市成交额（亿）
+  fundPosition: number;  // 机构仓位 %
+  etfFlow: number;       // ETF申赎（亿）
   
   // 维度6: 技术
   ai: '高速发展' | '稳健' | '震荡';
@@ -54,6 +63,11 @@ export const defaultData: MetricData = {
   pmi: 50.8,
   cpi: 2.1,
   interest: 3.45,
+  gdp: 5.2,
+  unemployment: 5.3,
+  nonfarm: 25,
+  m2: 7.8,
+  socialFinance: 9.2,
   
   // 维度2: 地缘政治
   epu: 125,
@@ -66,14 +80,18 @@ export const defaultData: MetricData = {
   
   // 维度4: 流动性
   northbound: 12.5,
+  southbound: 8.3,
   dollarIndex: 103.2,
   cny: 7.28,
   us10y: 4.15,
+  fedBalance: 7.2,
   
-  // 维度5: 情绪
+  // 维度5: 市场情绪
   vix: 18.5,
   margin: 15200,
   turnover: 8200,
+  fundPosition: 65,
+  etfFlow: 5.2,
   
   // 维度6: 技术
   ai: '高速发展',

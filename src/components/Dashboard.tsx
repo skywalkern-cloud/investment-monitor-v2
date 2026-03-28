@@ -134,9 +134,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
         {/* 维度1: 宏观经济 */}
         <motion.div variants={itemVariants}>
           <DimensionCard title="宏观经济" icon="📈" alertStatus={getDimensionStatus(data, 'macro')}>
+            <MetricRow label="GDP增速" value={data.gdp} unit="%" trend={data.gdp > 5 ? 'up' : 'down'} />
             <MetricRow label="中国PMI" value={data.pmi} trend={data.pmi > 50 ? 'up' : 'down'} />
-            <ProgressBar value={data.pmi} max={60} status={getDimensionStatus(data, 'macro')} />
+            <MetricRow label="失业率" value={data.unemployment} unit="%" trend={data.unemployment > 6 ? 'down' : 'up'} />
+            <MetricRow label="非农就业" value={data.nonfarm} unit="万" trend="neutral" />
             <MetricRow label="CPI同比" value={data.cpi} unit="%" trend="neutral" />
+            <MetricRow label="M2增速" value={data.m2} unit="%" trend={data.m2 > 8 ? 'up' : 'down'} />
+            <MetricRow label="社融增速" value={data.socialFinance} unit="%" trend={data.socialFinance > 10 ? 'up' : 'down'} />
             <MetricRow label="LPR利率" value={data.interest} unit="%" trend="neutral" />
           </DimensionCard>
         </motion.div>
@@ -163,6 +167,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
         <motion.div variants={itemVariants}>
           <DimensionCard title="全球流动性" icon="💰" alertStatus={getDimensionStatus(data, 'liquidity')}>
             <MetricRow label="北向资金" value={data.northbound} unit="亿" trend={data.northbound > 0 ? 'up' : 'down'} />
+            <MetricRow label="南向资金" value={data.southbound} unit="亿" trend={data.southbound > 0 ? 'up' : 'down'} />
+            <MetricRow label="美联储资产负债表" value={data.fedBalance} unit="万亿$" trend="neutral" />
             <MetricRow label="美元指数" value={data.dollarIndex} trend="neutral" />
             <MetricRow label="离岸人民币" value={data.cny} trend="neutral" />
             <MetricRow label="10年美债" value={data.us10y} unit="%" trend="neutral" />
@@ -176,6 +182,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
             <ProgressBar value={data.vix} max={40} status={getDimensionStatus(data, 'sentiment')} />
             <MetricRow label="融资余额" value={data.margin} unit="亿" trend="neutral" />
             <MetricRow label="两市成交额" value={data.turnover} unit="亿" trend="neutral" />
+            <MetricRow label="机构仓位" value={data.fundPosition} unit="%" trend="neutral" />
+            <MetricRow label="ETF申赎" value={data.etfFlow} unit="亿" trend={data.etfFlow > 0 ? 'up' : 'down'} />
           </DimensionCard>
         </motion.div>
 
