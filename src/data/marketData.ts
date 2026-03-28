@@ -3,15 +3,15 @@
 
 export interface MetricData {
   // 维度1: 宏观经济
-  pmi: number;           // 中国PMI
-  cpi: number;           // 中国CPI %
-  ppi: number;          // PPI工业品价格指数
+  pmi: any;           // 中国PMI
+  cpi: any;           // 中国CPI %
+  ppi: any;          // PPI工业品价格指数
   corePCE: number;       // 核心PCE美国通胀 %
   interest: number;      // LPR利率 %
-  gdp: number;           // GDP增速 %
+  gdp: any;           // GDP增速 %
   unemployment: number;  // 失业率 %
   nonfarm: number;      // 非农就业（万人）
-  m2: number;           // M2增速 %
+  m2: any;           // M2增速 %
   socialFinance: number; // 社融增速 %
   
   // 维度2: 地缘政治
@@ -26,15 +26,15 @@ export interface MetricData {
   property: number;      // 房地产销售同比 %
   
   // 维度4: 流动性
-  northbound: number;    // 北向资金（亿）
+  northbound: any;    // 北向资金（亿）
   southbound: number;    // 南向资金（亿）
-  dollarIndex: number;    // 美元指数
+  dollarIndex: any;    // 美元指数
   cny: number;           // 离岸人民币
   us10y: number;         // 10年美债收益率 %
   fedBalance: number;    // 美联储资产负债表（万亿$）
   
   // 维度5: 市场情绪
-  vix: number;           // VIX指数
+  vix: any;           // VIX指数
   margin: number;        // 融资余额（亿）
   turnover: number;      // 两市成交额（亿）
   fundPosition: number;  // 机构仓位 %
@@ -62,7 +62,7 @@ export interface MetricData {
   leverageRate: number;
   
   // 维度10: 风险
-  oil: number;
+  oil: any;
   foodIndex: number;
   esgRegulation: '稳定' | '加强' | '严格';
   blackSwan: '无' | '关注' | '发生';
@@ -71,15 +71,15 @@ export interface MetricData {
 // 默认模拟数据
 export const defaultData: MetricData = {
   // 维度1: 宏观经济
-  pmi: NA, NA, 50.8, 50.8, 50.8, 50.8, 50.8, 50.8,
-  cpi: NA, NA, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1,
-  ppi: NA, NA, 3.2, 3.2, 3.2, 3.2, 3.2, 3.2,
+  pmi: "NA",
+  cpi: "NA",
+  ppi: "NA",
   corePCE: 2.8,
   interest: 3.45,
-  gdp: NA, NA, 5.2, 5.2, 5.2, 5.2, 5.2, 5.2,
+  gdp: "NA",
   unemployment: 5.3,
   nonfarm: 25,
-  m2: NA, NA, 7.8, 7.8, 7.8, 7.8, 7.8, 7.8,
+  m2: "NA",
   socialFinance: 9.2,
   
   // 维度2: 地缘政治
@@ -94,15 +94,15 @@ export const defaultData: MetricData = {
   property: -8.5,
   
   // 维度4: 流动性
-  northbound: NA, NA, 12.5, 12.5, 12.5, 12.5, 12.5, 12.5,
+  northbound: "NA",
   southbound: 8.3,
-  dollarIndex: NA, NA, 103.2, 103.2, 103.2, 103.2, 103.2, 103.2,
+  dollarIndex: "NA",
   cny: 7.28,
   us10y: 4.15,
   fedBalance: 7.2,
   
   // 维度5: 市场情绪
-  vix: NA, NA, 18.5, 18.5, 18.5, 18.5, 18.5, 18.5,
+  vix: "NA",
   margin: 15200,
   turnover: 8200,
   fundPosition: 65,
@@ -130,7 +130,7 @@ export const defaultData: MetricData = {
   leverageRate: 62.5,
   
   // 维度10: 风险
-  oil: 740.8, 740.8, 740.8, 740.8, 78, 78, 78, 78,
+  oil: "NA",
   foodIndex: 105,
   esgRegulation: '稳定',
   blackSwan: '无',
