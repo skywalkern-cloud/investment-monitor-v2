@@ -17,6 +17,7 @@ const statusConfig = {
     border: 'border-l-green-500',
     glow: 'shadow-[0_0_20px_rgba(16,185,129,0.2)]',
     hoverGlow: 'hover:shadow-[0_0_40px_rgba(16,185,129,0.4)]',
+    hoverBorder: 'hover:border-green-500',
     badge: 'bg-green-500/20 text-green-400 border-green-500/30',
     badgeText: '正常',
   },
@@ -24,6 +25,7 @@ const statusConfig = {
     border: 'border-l-yellow-500',
     glow: 'shadow-[0_0_20px_rgba(245,158,11,0.2)]',
     hoverGlow: 'hover:shadow-[0_0_40px_rgba(245,158,11,0.4)]',
+    hoverBorder: 'hover:border-yellow-500',
     badge: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
     badgeText: '关注',
   },
@@ -31,6 +33,7 @@ const statusConfig = {
     border: 'border-l-orange-500',
     glow: 'shadow-[0_0_20px_rgba(249,115,22,0.2)]',
     hoverGlow: 'hover:shadow-[0_0_40px_rgba(249,115,22,0.4)]',
+    hoverBorder: 'hover:border-orange-500',
     badge: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
     badgeText: '警告',
   },
@@ -38,6 +41,7 @@ const statusConfig = {
     border: 'border-l-red-500',
     glow: 'shadow-[0_0_20px_rgba(239,68,68,0.2)]',
     hoverGlow: 'hover:shadow-[0_0_40px_rgba(239,68,68,0.4)]',
+    hoverBorder: 'hover:border-red-500',
     badge: 'bg-red-500/20 text-red-400 border-red-500/30',
     badgeText: '危险',
   },
@@ -59,9 +63,8 @@ export const DimensionCard: React.FC<DimensionCardProps> = ({
       transition={{ type: 'spring', stiffness: 300, damping: 20 }}
       className={`
         bg-[#161B22] border border-[#30363D] rounded-lg p-4
-        ${config.border} ${config.glow} ${config.hoverGlow}
+        ${config.border} ${config.glow} ${config.hoverGlow} ${config.hoverBorder}
         transition-all duration-300
-        hover:border-[#00D4FF]
       `}
     >
       {/* 卡片头部 */}
