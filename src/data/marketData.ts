@@ -104,7 +104,7 @@ export const defaultData: MetricData = {
   corePCE: { value: 2.8, country: '🇺🇸' },
   interest: { value: 3.45, country: '🇨🇳' },
   gdp: { value: "NA", country: '🇨🇳' },
-  unemployment: { value: 5.3, country: '🇺🇸' },
+  unemployment: { value: 5.3, country: '🇨🇳' },  // 失业率 %
   nonfarm: { value: 25, country: '🇺🇸' },
   m2: { value: "NA", country: '🇨🇳' },
   socialFinance: { value: 9.2, country: '🇨🇳' },
