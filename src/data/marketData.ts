@@ -127,20 +127,20 @@ export const defaultData: MetricData = {
   etfFlow: 5.2,
   
   // 维度6: 技术（量化指标 + 国家标签）
-  // AI: 研发投入占比% + 发明专利数 + 新产品项目数
-  aiRdRatio: { value: "NA", country: '🇨🇳' },
-  aiPatentCount: { value: "NA", country: '🇨🇳' },
-  aiNewProductCount: { value: "NA", country: '🇨🇳' },
+  // AI: 研发投入占比% + 发明专利数 + 新产品项目数 🇺🇸
+  aiRdRatio: { value: "NA", country: '🇺🇸' },
+  aiPatentCount: { value: "NA", country: '🇺🇸' },
+  aiNewProductCount: { value: "NA", country: '🇺🇸' },
   
-  // 新能源: 研发人员占比% + 营收增速% + 新产品收入占比%
+  // 新能源: 研发人员占比% + 营收增速% + 新产品收入占比% 🇨🇳
   neRdPersonnelRatio: { value: "NA", country: '🇨🇳' },
   neRevenueGrowth: { value: "NA", country: '🇨🇳' },
   neNewProductRatio: { value: "NA", country: '🇨🇳' },
   
-  // 半导体: 资本开支增速% + 产能利用率% + 国产替代率%
-  semCapexGrowth: { value: "NA", country: '🇨🇳' },
-  semCapacityUtilization: { value: "NA", country: '🇨🇳' },
-  semDomesticReplacement: { value: "NA", country: '🇨🇳' },
+  // 半导体: 资本开支增速% + 产能利用率% + 国产替代率% 🇺🇸
+  semCapexGrowth: { value: "NA", country: '🇺🇸' },
+  semCapacityUtilization: { value: "NA", country: '🇺🇸' },
+  semDomesticReplacement: { value: "NA", country: '🇺🇸' },
   
   rdInvestment: 12.5,
   
