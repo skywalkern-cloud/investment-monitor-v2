@@ -7,7 +7,8 @@ import {
   DimensionCard, 
   MetricRow, 
   ProgressBar, 
-  StatusBadge 
+  StatusBadge,
+  TechMetricRow 
 } from './DimensionCard';
 import { MetricData, calculateAlertStatus, AlertStatus } from '../data/marketData';
 import { getDashboardSummary } from '../data/alerts';
@@ -194,10 +195,23 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
         {/* 维度6: 技术创新 */}
         <motion.div variants={itemVariants}>
           <DimensionCard title="技术创新" icon="🚀" alertStatus={getDimensionStatus(data, 'tech')}>
-            <MetricRow label="AI" value={data.ai} trend="neutral" />
-            <MetricRow label="新能源" value={data.newEnergy} trend="neutral" />
-            <MetricRow label="半导体" value={data.semiconductor} trend="neutral" />
-            <MetricRow label="研发投入增速" value={data.rdInvestment} unit="%" trend={data.rdInvestment > 10 ? 'up' : 'down'} />
+            {/* AI 指标 */}
+            <div className="text-xs text-[#8B949E] mb-1">🤖 AI</div>
+            <TechMetricRow label="研发投入占比" value={data.aiRdRatio.value} country={data.aiRdRatio.country} unit="%" trend="neutral" />
+            <TechMetricRow label="发明专利数" value={data.aiPatentCount.value} country={data.aiPatentCount.country} unit="件" trend="neutral" />
+            <TechMetricRow label="新产品项目数" value={data.aiNewProductCount.value} country={data.aiNewProductCount.country} unit="项" trend="neutral" />
+            
+            {/* 新能源 指标 */}
+            <div className="text-xs text-[#8B949E] mt-3 mb-1">⚡ 新能源</div>
+            <TechMetricRow label="研发人员占比" value={data.neRdPersonnelRatio.value} country={data.neRdPersonnelRatio.country} unit="%" trend="neutral" />
+            <TechMetricRow label="营收增速" value={data.neRevenueGrowth.value} country={data.neRevenueGrowth.country} unit="%" trend="neutral" />
+            <TechMetricRow label="新产品收入占比" value={data.neNewProductRatio.value} country={data.neNewProductRatio.country} unit="%" trend="neutral" />
+            
+            {/* 半导体 指标 */}
+            <div className="text-xs text-[#8B949E] mt-3 mb-1">🔵 半导体</div>
+            <TechMetricRow label="资本开支增速" value={data.semCapexGrowth.value} country={data.semCapexGrowth.country} unit="%" trend="neutral" />
+            <TechMetricRow label="产能利用率" value={data.semCapacityUtilization.value} country={data.semCapacityUtilization.country} unit="%" trend="neutral" />
+            <TechMetricRow label="国产替代率" value={data.semDomesticReplacement.value} country={data.semDomesticReplacement.country} unit="%" trend="neutral" />
           </DimensionCard>
         </motion.div>
 

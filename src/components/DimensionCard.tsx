@@ -1,5 +1,5 @@
-// 投资监控仪表盘 - 维度卡片组件 v2
-// 龙五负责 - 增加炫酷效果
+// 投资监控仪表盘 - 维度卡片组件 v3
+// 龙五负责 - 增加炫酷效果 + 技术指标国家标签
 
 import React from 'react';
 import { motion } from 'framer-motion';
@@ -177,5 +177,54 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
     <span className={`px-2 py-1 text-xs font-medium rounded-full border ${statusConfig[status].badge}`}>
       {statusConfig[status].badgeText}
     </span>
+  );
+};
+
+// 技术指标行组件（带国家标签）
+interface TechMetricRowProps {
+  label: string;
+  value: number | "NA";
+  country: '🇨🇳' | '🇺🇸' | '🌐';
+  unit?: string;
+  trend?: 'up' | 'down' | 'neutral';
+}
+
+export const TechMetricRow: React.FC<TechMetricRowProps> = ({
+  label,
+  value,
+  country,
+  unit = '',
+  trend,
+}) => {
+  const trendStyles = {
+    up: { icon: '↑', color: 'text-green-400' },
+    down: { icon: '↓', color: 'text-red-400' },
+    neutral: { icon: '', color: 'text-[#8B949E]' },
+  };
+  
+  const trendStyle = trend ? trendStyles[trend] : trendStyles.neutral;
+  
+  // 格式化显示值
+  const displayValue = value === "NA" ? "NA" : (typeof value === 'number' ? value : value);
+  
+  return (
+    <div className="flex justify-between items-center py-2 border-b border-[#30363D] last:border-0 hover:bg-[#1C2128]/50 px-1 -mx-1 rounded transition-colors">
+      <span className="text-[#8B949E] text-sm">{label}</span>
+      <div className="flex items-center gap-2">
+        {trend !== 'neutral' && trend && (
+          <motion.span 
+            className={`text-sm ${trendStyle.color}`}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+          >
+            {trendStyle.icon}
+          </motion.span>
+        )}
+        <span className="font-mono font-semibold text-[#E6EDF3]">
+          {displayValue}{unit}
+        </span>
+        <span className="text-sm">{country}</span>
+      </div>
+    </div>
   );
 };

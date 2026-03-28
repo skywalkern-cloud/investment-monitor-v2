@@ -1,6 +1,12 @@
 // 投资监控仪表盘 - 数据层
 // 龙六负责
 
+// 技术指标 - 带数值和国家标签
+export interface TechMetric {
+  value: number | "NA";
+  country: '🇨🇳' | '🇺🇸' | '🌐';  // 中国、美国、全球
+}
+
 export interface MetricData {
   // 维度1: 宏观经济
   pmi: any;           // 中国PMI
@@ -40,10 +46,22 @@ export interface MetricData {
   fundPosition: number;  // 机构仓位 %
   etfFlow: number;       // ETF申赎（亿）
   
-  // 维度6: 技术
-  ai: '高速发展' | '稳健' | '震荡';
-  newEnergy: '高景气' | '复苏' | '低谷';
-  semiconductor: '复苏' | '稳健' | '衰退';
+  // 维度6: 技术（量化指标 + 国家标签）
+  // AI: 研发投入占比% + 发明专利数 + 新产品项目数
+  aiRdRatio: TechMetric;       // 研发投入占比%
+  aiPatentCount: TechMetric;   // 发明专利数
+  aiNewProductCount: TechMetric; // 新产品项目数
+  
+  // 新能源: 研发人员占比% + 营收增速% + 新产品收入占比%
+  neRdPersonnelRatio: TechMetric;  // 研发人员占比%
+  neRevenueGrowth: TechMetric;     // 营收增速%
+  neNewProductRatio: TechMetric;   // 新产品收入占比%
+  
+  // 半导体: 资本开支增速% + 产能利用率% + 国产替代率%
+  semCapexGrowth: TechMetric;      // 资本开支增速%
+  semCapacityUtilization: TechMetric; // 产能利用率%
+  semDomesticReplacement: TechMetric; // 国产替代率%
+  
   rdInvestment: number; // 研发投入增速 %
   
   // 维度7: 企业微观
@@ -108,10 +126,22 @@ export const defaultData: MetricData = {
   fundPosition: 65,
   etfFlow: 5.2,
   
-  // 维度6: 技术
-  ai: '高速发展',
-  newEnergy: '高景气',
-  semiconductor: '复苏',
+  // 维度6: 技术（量化指标 + 国家标签）
+  // AI: 研发投入占比% + 发明专利数 + 新产品项目数
+  aiRdRatio: { value: "NA", country: '🇨🇳' },
+  aiPatentCount: { value: "NA", country: '🇨🇳' },
+  aiNewProductCount: { value: "NA", country: '🇨🇳' },
+  
+  // 新能源: 研发人员占比% + 营收增速% + 新产品收入占比%
+  neRdPersonnelRatio: { value: "NA", country: '🇨🇳' },
+  neRevenueGrowth: { value: "NA", country: '🇨🇳' },
+  neNewProductRatio: { value: "NA", country: '🇨🇳' },
+  
+  // 半导体: 资本开支增速% + 产能利用率% + 国产替代率%
+  semCapexGrowth: { value: "NA", country: '🇨🇳' },
+  semCapacityUtilization: { value: "NA", country: '🇨🇳' },
+  semDomesticReplacement: { value: "NA", country: '🇨🇳' },
+  
   rdInvestment: 12.5,
   
   // 维度7: 企业
