@@ -71,15 +71,15 @@ export interface MetricData {
 // 默认模拟数据
 export const defaultData: MetricData = {
   // 维度1: 宏观经济
-  pmi: 50.8,
-  cpi: 2.1,
-  ppi: 3.2,
+  pmi: 50.8, 50.8,
+  cpi: 2.1, 2.1,
+  ppi: 3.2, 3.2,
   corePCE: 2.8,
   interest: 3.45,
-  gdp: 5.2,
+  gdp: 5.2, 5.2,
   unemployment: 5.3,
   nonfarm: 25,
-  m2: 7.8,
+  m2: 7.8, 7.8,
   socialFinance: 9.2,
   
   // 维度2: 地缘政治
@@ -94,15 +94,15 @@ export const defaultData: MetricData = {
   property: -8.5,
   
   // 维度4: 流动性
-  northbound: 12.5,
+  northbound: 12.5, 12.5,
   southbound: 8.3,
-  dollarIndex: 103.2,
+  dollarIndex: 103.2, 103.2,
   cny: 7.28,
   us10y: 4.15,
   fedBalance: 7.2,
   
   // 维度5: 市场情绪
-  vix: 18.5,
+  vix: 18.5, 18.5,
   margin: 15200,
   turnover: 8200,
   fundPosition: 65,
@@ -130,7 +130,7 @@ export const defaultData: MetricData = {
   leverageRate: 62.5,
   
   // 维度10: 风险
-  oil: 78,
+  oil: 78, 78,
   foodIndex: 105,
   esgRegulation: '稳定',
   blackSwan: '无',
