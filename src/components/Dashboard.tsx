@@ -136,9 +136,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
           <DimensionCard title="宏观经济" icon="📈" alertStatus={getDimensionStatus(data, 'macro')}>
             <MetricRow label="GDP增速" value={data.gdp} unit="%" trend={data.gdp > 5 ? 'up' : 'down'} />
             <MetricRow label="中国PMI" value={data.pmi} trend={data.pmi > 50 ? 'up' : 'down'} />
+            <MetricRow label="PPI" value={data.ppi} unit="%" trend={data.ppi > 3 ? 'up' : 'down'} />
+            <MetricRow label="CPI同比" value={data.cpi} unit="%" trend="neutral" />
+            <MetricRow label="核心PCE" value={data.corePCE} unit="%" trend={data.corePCE > 2 ? 'up' : 'down'} />
             <MetricRow label="失业率" value={data.unemployment} unit="%" trend={data.unemployment > 6 ? 'down' : 'up'} />
             <MetricRow label="非农就业" value={data.nonfarm} unit="万" trend="neutral" />
-            <MetricRow label="CPI同比" value={data.cpi} unit="%" trend="neutral" />
             <MetricRow label="M2增速" value={data.m2} unit="%" trend={data.m2 > 8 ? 'up' : 'down'} />
             <MetricRow label="社融增速" value={data.socialFinance} unit="%" trend={data.socialFinance > 10 ? 'up' : 'down'} />
             <MetricRow label="LPR利率" value={data.interest} unit="%" trend="neutral" />
@@ -151,6 +153,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
             <MetricRow label="EPU指数" value={data.epu} trend="neutral" />
             <ProgressBar value={data.epu} max={400} status={getDimensionStatus(data, 'geo')} />
             <MetricRow label="风险等级" value={data.riskLevel} trend="neutral" />
+            <MetricRow label="区域冲突" value={data.regionalConflict} trend="neutral" />
+            <MetricRow label="关税动态" value={data.tariffPolicy} trend="neutral" />
           </DimensionCard>
         </motion.div>
 
@@ -193,6 +197,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
             <MetricRow label="AI" value={data.ai} trend="neutral" />
             <MetricRow label="新能源" value={data.newEnergy} trend="neutral" />
             <MetricRow label="半导体" value={data.semiconductor} trend="neutral" />
+            <MetricRow label="研发投入增速" value={data.rdInvestment} unit="%" trend={data.rdInvestment > 10 ? 'up' : 'down'} />
           </DimensionCard>
         </motion.div>
 
@@ -211,6 +216,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
             <MetricRow label="BDI指数" value={data.bdi} trend="neutral" />
             <ProgressBar value={data.bdi} max={3000} status={getDimensionStatus(data, 'supply')} />
             <MetricRow label="中国出口" value={data.export} unit="%" trend={data.export > 0 ? 'up' : 'down'} />
+            <MetricRow label="产业链转移" value={data.industryTransfer} trend="neutral" />
+            <MetricRow label="关键矿产" value={data.keyMinerals} trend="neutral" />
           </DimensionCard>
         </motion.div>
 
@@ -218,6 +225,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
         <motion.div variants={itemVariants}>
           <DimensionCard title="人口结构" icon="👥" alertStatus={getDimensionStatus(data, 'population')}>
             <MetricRow label="老龄化" value={data.aging} trend="neutral" />
+            <MetricRow label="出生率" value={data.birthRate} unit="‰" trend="neutral" />
+            <MetricRow label="居民杠杆率" value={data.leverageRate} unit="%" trend="neutral" />
           </DimensionCard>
         </motion.div>
 
@@ -227,6 +236,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
             <MetricRow label="原油价格" value={data.oil} unit="$" trend="neutral" />
             <ProgressBar value={data.oil} max={150} status={getDimensionStatus(data, 'tail')} />
             <MetricRow label="粮食价格指数" value={data.foodIndex} trend="neutral" />
+            <MetricRow label="ESG监管" value={data.esgRegulation} trend="neutral" />
+            <MetricRow label="黑天鹅" value={data.blackSwan} trend="neutral" />
           </DimensionCard>
         </motion.div>
       </motion.div>

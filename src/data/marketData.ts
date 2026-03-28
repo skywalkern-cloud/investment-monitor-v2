@@ -5,6 +5,8 @@ export interface MetricData {
   // 维度1: 宏观经济
   pmi: number;           // 中国PMI
   cpi: number;           // 中国CPI %
+  ppi: number;          // PPI工业品价格指数
+  corePCE: number;       // 核心PCE美国通胀 %
   interest: number;      // LPR利率 %
   gdp: number;           // GDP增速 %
   unemployment: number;  // 失业率 %
@@ -13,8 +15,10 @@ export interface MetricData {
   socialFinance: number; // 社融增速 %
   
   // 维度2: 地缘政治
-  epu: number;           // 全球EPU指数
+  epu: number;
   riskLevel: 'low' | 'medium' | 'high';
+  regionalConflict: '无' | '局部' | '全面';
+  tariffPolicy: '稳定' | '紧张' | '对抗';
   
   // 维度3: 生产生活
   electricity: number;  // 工业用电量同比 %
@@ -39,22 +43,29 @@ export interface MetricData {
   // 维度6: 技术
   ai: '高速发展' | '稳健' | '震荡';
   newEnergy: '高景气' | '复苏' | '低谷';
-  semiconductor: ' ' | '复苏' | '衰退';
+  semiconductor: '复苏' | '稳健' | '衰退';
+  rdInvestment: number; // 研发投入增速 %
   
-  // 维度7: 企业
+  // 维度7: 企业微观
   profitGrowth: number;  // A股盈利增速 %
   inventoryCycle: '去库存' | '筑底' | '补库存';
   
   // 维度8: 供应链
-  bdi: number;           // 波罗的海指数
-  export: number;        // 中国出口同比 %
+  bdi: number;
+  export: number;
+  industryTransfer: '稳定' | '加速' | '回流';
+  keyMinerals: '充足' | '紧张' | '危机';
   
   // 维度9: 人口
   aging: '加速' | '平稳' | '放缓';
+  birthRate: number;
+  leverageRate: number;
   
   // 维度10: 风险
-  oil: number;           // 原油价格 $
-  foodIndex: number;     // 粮食价格指数
+  oil: number;
+  foodIndex: number;
+  esgRegulation: '稳定' | '加强' | '严格';
+  blackSwan: '无' | '关注' | '发生';
 }
 
 // 默认模拟数据
@@ -62,6 +73,8 @@ export const defaultData: MetricData = {
   // 维度1: 宏观经济
   pmi: 50.8,
   cpi: 2.1,
+  ppi: 3.2,
+  corePCE: 2.8,
   interest: 3.45,
   gdp: 5.2,
   unemployment: 5.3,
@@ -72,6 +85,8 @@ export const defaultData: MetricData = {
   // 维度2: 地缘政治
   epu: 125,
   riskLevel: 'low',
+  regionalConflict: '无',
+  tariffPolicy: '稳定',
   
   // 维度3: 生产生活
   electricity: 5.2,
@@ -97,6 +112,7 @@ export const defaultData: MetricData = {
   ai: '高速发展',
   newEnergy: '高景气',
   semiconductor: '复苏',
+  rdInvestment: 12.5,
   
   // 维度7: 企业
   profitGrowth: 8,
@@ -105,13 +121,19 @@ export const defaultData: MetricData = {
   // 维度8: 供应链
   bdi: 1850,
   export: 5.2,
+  industryTransfer: '稳定',
+  keyMinerals: '充足',
   
   // 维度9: 人口
   aging: '加速',
+  birthRate: 6.8,
+  leverageRate: 62.5,
   
   // 维度10: 风险
   oil: 78,
   foodIndex: 105,
+  esgRegulation: '稳定',
+  blackSwan: '无',
 };
 
 // 预警状态计算
