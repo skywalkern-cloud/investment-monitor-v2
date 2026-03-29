@@ -37,20 +37,31 @@ function App() {
     const formatApiData = (apiData: any): Partial<MetricData> => {
       const formatted: any = {};
       
-      // 定义可用的字段映射
+      // 定义所有可用的字段映射
       const fieldMap: {[key: string]: string} = {
         'shanghai': 'shanghai',
         'szindex': 'szindex',
-        'chinese': 'chinese'
+        'chinese': 'chinese',
+        'gdp': 'gdp',
+        'cpi': 'cpi',
+        'pmi': 'pmi',
+        'interest': 'interest',
+        'cny': 'cny',
+        'oil': 'oil'
       };
       
-      // 遍历所有可能的字段
+      // 遍历所有字段
       Object.keys(fieldMap).forEach(key => {
         if (apiData[key] !== undefined && apiData[key] !== null && apiData[key] !== "NA") {
-          formatted[key] = { value: apiData[key], country: '🇨🇳' as CountryTag };
+          // 根据指标类型确定国家标签
+          let country: CountryTag = '🇨🇳';
+          if (['oil'].includes(key)) country = '🌐';
+          formatted[key] = { value: apiData[key], country };
         } else {
           // 未获取到的数据显示NA
-          formatted[key] = { value: "NA" as any, country: '🇨🇳' as CountryTag };
+          let country: CountryTag = '🇨🇳';
+          if (['oil'].includes(key)) country = '🌐';
+          formatted[key] = { value: "NA" as any, country };
         }
       });
       
