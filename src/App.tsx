@@ -34,29 +34,25 @@ function App() {
     };
 
     // 格式化API数据为组件格式
+    // 关键：所有字段必须初始化为NA，只有真实数据才覆盖
     const formatApiData = (apiData: any): Partial<MetricData> => {
       const formatted: any = {};
       
-      // 定义所有可用的字段映射
-      const fieldMap: {[key: string]: string} = {
-        'gdp': 'gdp',
-        'cpi': 'cpi',
-        'pmi': 'pmi',
-        'interest': 'interest',
-        'cny': 'cny',
-        'oil': 'oil'
-      };
+      // 真实数据源的字段
+      const realDataFields = ['gdp', 'cpi', 'pmi', 'interest', 'cny', 'oil'];
       
-      // 遍历所有字段
-      Object.keys(fieldMap).forEach(key => {
+      // 首先将所有字段设置为NA
+      realDataFields.forEach(key => {
+        formatted[key] = { value: "NA" as any, country: '🇨🇳' as CountryTag };
+      });
+      formatted['oil'] = { value: "NA" as any, country: '🌐' as CountryTag };
+      
+      // 然后用真实数据覆盖
+      realDataFields.forEach(key => {
         if (apiData[key] !== undefined && apiData[key] !== null && apiData[key] !== "NA") {
           let country: CountryTag = '🇨🇳';
-          if (['oil'].includes(key)) country = '🌐';
+          if (key === 'oil') country = '🌐';
           formatted[key] = { value: apiData[key], country };
-        } else {
-          let country: CountryTag = '🇨🇳';
-          if (['oil'].includes(key)) country = '🌐';
-          formatted[key] = { value: "NA" as any, country };
         }
       });
       
