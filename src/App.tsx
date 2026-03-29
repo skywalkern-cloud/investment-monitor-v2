@@ -36,15 +36,15 @@ function App() {
     // 格式化API数据为组件格式
     // 关键：先设置所有字段为NA，再只覆盖有真实数据的字段
     const formatApiData = (apiData: any): MetricData => {
-      // 从defaultData开始，但用NA覆盖所有字段
+      // 从defaultData深拷贝
       const result = JSON.parse(JSON.stringify(defaultData));
       
       // 真实数据源的字段
       const realDataFields = ['gdp', 'cpi', 'pmi', 'interest', 'cny', 'oil'];
       
-      // 首先将所有真实数据源字段设置为NA
-      realDataFields.forEach(key => {
-        (result as any)[key] = { value: "NA", country: key === 'oil' ? '🌐' : '🇨🇳' };
+      // 首先将所有字段设置为NA（遍历result的所有key）
+      Object.keys(result).forEach(key => {
+        (result as any)[key] = { value: "NA", country: (result as any)[key].country };
       });
       
       // 然后用真实数据覆盖
