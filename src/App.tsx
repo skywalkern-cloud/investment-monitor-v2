@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { Dashboard } from './components/Dashboard';
-import { MetricData, defaultData } from './data/marketData';
+import { MetricData, defaultData, CountryTag } from './data/marketData';
 
 function App() {
   const [data, setData] = useState<MetricData>(defaultData);
@@ -14,30 +14,41 @@ function App() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // 开发环境用本地脚本，生产环境用API
-        const isDev = window.location.hostname === 'localhost' || window.location.hostname.includes('127.0.0.1');
+        // 从静态JSON文件获取数据（可由GitHub Actions定时更新）
+        const response = await fetch('/data/market-data.json');
+        const result = await response.json();
         
-        let marketData;
-        
-        if (isDev) {
-          // 开发环境：直接运行Python脚本（这里用模拟数据演示API调用）
-          marketData = defaultData;
-        } else {
-          // 生产环境：从API获取
-          const response = await fetch('/api/market-data');
-          const result = await response.json();
-          marketData = result.data;
-        }
-        
-        if (marketData) {
-          setData({ ...defaultData, ...marketData } as MetricData);
-          setLastUpdate(new Date().toLocaleString());
+        if (result.data) {
+          // 将API数据格式转换为组件期望的格式
+          const apiData = result.data;
+          // 合并默认数据和实时数据
+          setData({ ...defaultData, ...formatApiData(apiData) } as MetricData);
+          setLastUpdate(result.timestamp || new Date().toLocaleString());
         }
       } catch (error) {
         console.error('获取数据失败:', error);
+        // 使用默认数据
       } finally {
         setLoading(false);
       }
+    };
+
+    // 格式化API数据为组件格式
+    const formatApiData = (apiData: any): Partial<MetricData> => {
+      const formatted: any = {};
+      
+      // 映射API数据到组件字段
+      if (apiData.shanghai) {
+        formatted.shanghai = { value: apiData.shanghai, country: '🇨🇳' as CountryTag };
+      }
+      if (apiData.szindex) {
+        formatted.szindex = { value: apiData.szindex, country: '🇨🇳' as CountryTag };
+      }
+      if (apiData.chinese) {
+        formatted.chinese = { value: apiData.chinese, country: '🇨🇳' as CountryTag };
+      }
+      
+      return formatted;
     };
 
     fetchData();
