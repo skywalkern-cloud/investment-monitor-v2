@@ -18,6 +18,11 @@ export interface LabeledMetric {
 
 // 完整55个指标数据结构
 export interface MetricData {
+  // 实时行情（A股指数）
+  shanghai: LabeledMetric;      // 上证指数
+  szindex: LabeledMetric;       // 深证成指
+  chinese: LabeledMetric;       // 创业板指
+  
   // 维度1: 宏观经济（11个）
   gdp: LabeledMetric;           // 1. GDP增速 % 🇨🇳
   pmi: LabeledMetric;           // 2. 制造业PMI 🇨🇳
@@ -93,6 +98,11 @@ export interface MetricData {
 
 // 完整55指标默认数据
 export const defaultData: MetricData = {
+  // 实时行情（A股指数）
+  shanghai: { value: "NA", country: '🇨🇳' },
+  szindex: { value: "NA", country: '🇨🇳' },
+  chinese: { value: "NA", country: '🇨🇳' },
+  
   // 维度1: 宏观经济（11个）
   gdp: { value: 5.0, country: '🇨🇳' },
   pmi: { value: 50.6, country: '🇨🇳' },
@@ -226,6 +236,9 @@ export function getDimensionStatus(data: MetricData, dimension: string): AlertSt
   };
   
   switch (dimension) {
+    case 'market':
+      // 实时行情 - 始终绿色
+      return 'green';
     case 'macro':
       // 宏观经济: PMI < 48 或 > 52 警告, CPI > 5% 高通胀, 失业率 > 6%
       const pmiVal = getNum(data.pmi);
