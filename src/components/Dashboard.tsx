@@ -18,7 +18,9 @@ interface DashboardProps {
 }
 
 // 格式化数值为显示字符串，NA正确显示
-const formatValue = (value: number | string | "NA"): string => {
+// 正确处理：数字→显示数值, "NA"→"NA", undefined/null→"NA"
+const formatValue = (value: number | string | "NA" | undefined | null): string => {
+  if (value === undefined || value === null) return "NA";
   if (value === "NA") return "NA";
   if (typeof value === 'string') return value;
   return String(value);
@@ -40,9 +42,10 @@ const itemVariants = {
 export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
   const overallStatus = calculateAlertStatus(data);
 
-  // 辅助函数：获取数值
-  const getNum = (metric: { value: number | string | "NA" }): number => {
+  // 辅助函数：获取数值，处理undefined/null情况
+  const getNum = (metric: { value: number | string | "NA" | undefined | null }): number => {
     const v = metric.value;
+    if (v === undefined || v === null) return 0;
     return typeof v === 'number' ? v : 0;
   };
 
