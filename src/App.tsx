@@ -37,16 +37,22 @@ function App() {
     const formatApiData = (apiData: any): Partial<MetricData> => {
       const formatted: any = {};
       
-      // 映射API数据到组件字段
-      if (apiData.shanghai) {
-        formatted.shanghai = { value: apiData.shanghai, country: '🇨🇳' as CountryTag };
-      }
-      if (apiData.szindex) {
-        formatted.szindex = { value: apiData.szindex, country: '🇨🇳' as CountryTag };
-      }
-      if (apiData.chinese) {
-        formatted.chinese = { value: apiData.chinese, country: '🇨🇳' as CountryTag };
-      }
+      // 定义可用的字段映射
+      const fieldMap: {[key: string]: string} = {
+        'shanghai': 'shanghai',
+        'szindex': 'szindex',
+        'chinese': 'chinese'
+      };
+      
+      // 遍历所有可能的字段
+      Object.keys(fieldMap).forEach(key => {
+        if (apiData[key] !== undefined && apiData[key] !== null && apiData[key] !== "NA") {
+          formatted[key] = { value: apiData[key], country: '🇨🇳' as CountryTag };
+        } else {
+          // 未获取到的数据显示NA
+          formatted[key] = { value: "NA" as any, country: '🇨🇳' as CountryTag };
+        }
+      });
       
       return formatted;
     };
