@@ -80,19 +80,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, lastUpdate }) => {
         animate="visible"
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
       >
-        {/* 维度1: 宏观经济（11个）🇨🇳/🇺🇸 */}
-        <motion.div variants={itemVariants}>
-          <DimensionCard title="A股实时行情" icon="📊" alertStatus={getDimensionStatus(data, 'market')}>
-            <div className="ml-2 mb-2">
-              <div className="text-xs text-[#8B949E] mb-1 font-medium">🇨🇳 A股指数</div>
-              <LabeledMetricRow label="上证指数" value={formatValue(data.shanghai.value)} country={data.shanghai.country} trend={getNum(data.shanghai) > 0 ? 'up' : 'down'} />
-              <LabeledMetricRow label="深证成指" value={formatValue(data.szindex.value)} country={data.szindex.country} trend={getNum(data.szindex) > 0 ? 'up' : 'down'} />
-              <LabeledMetricRow label="创业板指" value={formatValue(data.chinese.value)} country={data.chinese.country} trend={getNum(data.chinese) > 0 ? 'up' : 'down'} />
-            </div>
-          </DimensionCard>
-        </motion.div>
-
-        {/* 维度2: 宏观经济（11个）🇨🇳/🇺🇸 */}
+        
         <motion.div variants={itemVariants}>
           <DimensionCard title="宏观经济" icon="📈" alertStatus={getDimensionStatus(data, 'macro')}>
             {/* 🇨🇳 中国指标 */}

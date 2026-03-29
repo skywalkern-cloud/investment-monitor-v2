@@ -39,9 +39,6 @@ function App() {
       
       // 定义所有可用的字段映射
       const fieldMap: {[key: string]: string} = {
-        'shanghai': 'shanghai',
-        'szindex': 'szindex',
-        'chinese': 'chinese',
         'gdp': 'gdp',
         'cpi': 'cpi',
         'pmi': 'pmi',
@@ -53,12 +50,10 @@ function App() {
       // 遍历所有字段
       Object.keys(fieldMap).forEach(key => {
         if (apiData[key] !== undefined && apiData[key] !== null && apiData[key] !== "NA") {
-          // 根据指标类型确定国家标签
           let country: CountryTag = '🇨🇳';
           if (['oil'].includes(key)) country = '🌐';
           formatted[key] = { value: apiData[key], country };
         } else {
-          // 未获取到的数据显示NA
           let country: CountryTag = '🇨🇳';
           if (['oil'].includes(key)) country = '🌐';
           formatted[key] = { value: "NA" as any, country };
